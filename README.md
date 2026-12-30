@@ -36,8 +36,8 @@ no object store required.
 
 |                                                                                                                   |                                                                                               |
 |-------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| ![Logs: workload tree, two api pods and a crash-looping worker interleaved, JSON highlighted](docs/img/logs.png)  | ![Search: IllegalStateException across joined stack traces, Wrap mode](docs/img/search.png)   |
-| Tree grouped by workload; three streams interleaved with a colour per pod, restart boundaries, JSON highlighting. | Filter `IllegalStateException` over joined stack traces, Wrap mode, search terms highlighted. |
+| ![Logs: workload tree, two api pods and a crash-looping worker interleaved](docs/img/logs.png)  | ![Search: IllegalStateException across joined stack traces](docs/img/search.png)   |
+| Tree grouped by workload; three streams interleaved with a colour per pod and restart boundaries. | Filter `IllegalStateException` over joined stack traces, with search terms highlighted. |
 
 ![Agents page: hub stats and one row per node with lag, spool and dropped counts](docs/img/agents.png)
 
@@ -270,12 +270,15 @@ Agents re-read the token file on `401`, so rotating a token never needs a restar
   under their Deployment / StatefulSet / DaemonSet / Job / CronJob (from the agent's
   `_owner` label when `agent.enrich.enabled`, otherwise guessed from the pod name) with a
   kind badge, pod count and restart total; clicking a workload tails all of its
-  containers. Pods that no longer exist stay listed (greyed) until their logs age out;
-  the **live** toggle hides them. Under the search box: unselect all, expand / collapse
-  all, a namespace selector and workload-kind chips. Search matches pod, workload, kind
-  and label text.
+  containers. Only active pods appear by default; turn off **Active only** to find
+  retained logs from pods that no longer exist. Namespaces and workloads start
+  collapsed. Source filters include a namespace selector and workload-kind chips.
+  The source panel can be resized or hidden, and its extra filters open over the list
+  so they do not reduce the space for pods. Search matches pod, workload, kind and label text.
 - **Tail**: click a container, or select several pods to interleave them by timestamp
-  with a colour per pod (globs such as `pod=api-*` are an API feature). Follow mode uses SSE; if a pod
+  with a colour per pod (globs such as `pod=api-*` are an API feature). Logs follow new
+  lines and wrap long messages by default. Timestamps use the browser's local time.
+  Follow mode uses SSE; if a pod
   logs faster than the per-client cap the server drops and shows a `dropped N lines`
   marker rather than freezing the tab. Only visible rows are rendered; the tab keeps at
   most 10 000 lines in memory and re-fetches older ones from the hub when you scroll up.
@@ -288,12 +291,12 @@ Agents re-read the token file on `401`, so rotating a token never needs a restar
   | `error`                      | lines containing `error` (case-insensitive)   |
   | `!healthz`                   | lines not containing `healthz`                |
   | `"user 42"`                  | exact phrase                                  |
+  | `/v1/charges`                | literal path (no closing `/`)                |
   | `/timeout \d+ms/`            | RE2 regex                                     |
   | `level=error`                | JSON lines whose `level` field equals `error` |
   | `error !healthz level=error` | all terms must match                          |
 
 - **Export** downloads the current view as text (the API also serves `format=ndjson`).
-  **Permalink** copies a URL with every setting.
 
 ## HTTP API
 

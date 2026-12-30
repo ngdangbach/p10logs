@@ -14,12 +14,14 @@ func TestFilter(t *testing.T) {
 		`"timeout upstream"`:    false,
 		`/timeout after \d+ms/`: true,
 		`/timeout after \d+s/`:  false,
+		`/v1/charges`:           true,
+		`/v1/refunds`:           false,
 		`level=error`:           true,
 		`level=warn`:            false,
 		`user=42`:               true,
 		`!level=error`:          false,
 		`error !healthz level=error user=42 /charges/`: true,
-		`/(unclosed`: true, // invalid regex ignored
+		`/(unclosed/`: true, // invalid regex ignored
 	}
 	for q, want := range cases {
 		if got := Compile(q).Match(line); got != want {
@@ -31,6 +33,9 @@ func TestFilter(t *testing.T) {
 	}
 	if Compile("level=error").Match([]byte("not json level=error")) {
 		t.Error("kv on non-json must not match")
+	}
+	if !Compile("/healthz").Match([]byte("GET /healthz")) || Compile("/healthz").Match([]byte("GET /readyz")) {
+		t.Error("path must be treated as a literal word")
 	}
 	w := Compile(`error "two words" !no /re/ k=v`).Words()
 	if len(w) != 2 || w[0] != "error" || w[1] != "two words" {

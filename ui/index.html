@@ -112,10 +112,6 @@ a{color:var(--accent)}
 .seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg)}
 .btn{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 9px;color:var(--fg-muted);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .btn[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);border-color:var(--fg-faint)}
-.btn.follow[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
-.btn.follow[aria-pressed="true"] .dot{background:var(--accent);animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.3}}
-@media (prefers-reduced-motion: reduce){.btn.follow[aria-pressed="true"] .dot{animation:none}}
 .crumb{font-family:var(--mono);font-size:12px;color:var(--fg-muted);padding:6px 10px 0;display:flex;gap:8px;align-items:flex-start}
 .crumb .fold{flex:none;padding:1px 6px;font-size:11px;gap:4px;font-family:var(--mono)}
 .crumb .cl{flex:1;min-width:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:2px}
@@ -147,7 +143,6 @@ a{color:var(--accent)}
 .row.sys .msg{color:var(--warn)}
 .row.restart{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .row.restart .msg{color:var(--accent)}
-.jk{color:var(--accent)}.jv{color:var(--fg)}.jn{color:var(--p4)}
 .hl{background:color-mix(in srgb,var(--warn) 35%,transparent);border-radius:2px}
 .tobottom{position:absolute;right:18px;bottom:34px;width:34px;height:34px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--fg);box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:2;display:grid;place-items:center;font-size:15px;padding:0}
 .tobottom:hover{border-color:var(--accent);color:var(--accent)}
@@ -175,7 +170,6 @@ tr:last-child td{border-bottom:0}
 .pill.ok{color:var(--live)}.pill.stale{color:var(--warn)}.pill.down{color:var(--err)}
 .pill .dot{background:currentColor}
 h2{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em}
-.toast{position:fixed;bottom:16px;right:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:min(360px,calc(100vw - 32px));z-index:9}
 @media (max-width: 760px){
   .shell{grid-template-columns:1fr}
   .side{position:fixed;top:44px;bottom:0;left:0;width:min(300px,86vw);z-index:5;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.4)}
@@ -184,6 +178,99 @@ h2{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--fg-muted);text-tran
   .hubpill{display:none}
   .row .src{width:14ch}
 }
+/* Clearer hierarchy and roomier controls for the log workflow. */
+:root{--bg:#111820;--panel:#19232e;--panel-2:#24313e;--line:#354351;--fg:#edf2f7;--fg-muted:#b8c3ce;--fg-faint:#91a0ae;--accent:#69c9c4;--sel:rgba(105,201,196,.16);--ui:Inter,"Segoe UI",Roboto,Arial,sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f7fa;--panel:#fff;--panel-2:#edf2f6;--line:#dce3e9;--fg:#263746;--fg-muted:#526577;--fg-faint:#718293;--accent:#157f89;--sel:rgba(21,127,137,.11)}}
+:root[data-theme="light"]{--bg:#f5f7fa;--panel:#fff;--panel-2:#edf2f6;--line:#dce3e9;--fg:#263746;--fg-muted:#526577;--fg-faint:#718293;--accent:#157f89;--sel:rgba(21,127,137,.11)}
+body{font:14px/1.5 var(--ui)}
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:58px 1fr;width:100%}
+.top{padding:0 20px;gap:16px}
+.brand{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.brand .mark{width:22px;height:22px}
+.brand .mark::after{top:6px;left:5px;right:5px;box-shadow:0 5px 0 var(--accent-ink),0 10px 0 var(--accent-ink)}
+.tabs{margin-left:22px;align-self:stretch;gap:4px;align-items:stretch}
+.tab{padding:0 17px;border-radius:0;border-bottom:3px solid transparent;font-weight:600}
+.tab[aria-selected="true"]{background:none;color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover,.btn:hover,.seg button:hover,.chips button:hover{color:var(--fg);background:var(--panel-2)}
+.shell{grid-template-columns:clamp(280px,var(--side-width,350px),480px) minmax(0,1fr)}
+.shell.sources-collapsed{grid-template-columns:minmax(0,1fr)}
+.shell.sources-collapsed .side{display:none}
+.main,.logwrap{min-width:0;width:100%}
+.side{position:relative}
+.sidehead{padding:16px 18px 8px}
+.side-resize{position:absolute;top:0;right:-5px;bottom:0;width:10px;z-index:5;cursor:col-resize;touch-action:none;background:transparent}
+.side-resize::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent}
+.side-resize:hover::after,.side-resize:focus-visible::after,.side-resize.dragging::after{background:var(--accent)}
+.eyebrow{font-size:10px;letter-spacing:.13em;font-weight:750;color:var(--accent)}
+h1{font-size:20px;line-height:1.2;letter-spacing:-.025em;margin:5px 0 0;font-weight:700}
+.sidehead p{color:var(--fg-muted);font-size:12.5px;line-height:1.45;margin:7px 0 0}
+.side .find{padding:8px 16px 10px;border:0}
+.find input,.q{background:var(--bg);border-color:var(--line);border-radius:7px}
+.find input{padding:9px 11px}
+.side .tools{padding:0 16px 12px;gap:7px;border-bottom:1px solid var(--line)}
+.side .tools select{order:-1;flex-basis:100%;padding:8px 10px;background:var(--bg)}
+.side .btn.sm{font-size:12px;padding:6px 9px}
+.source-options{position:relative;flex:none;border-bottom:1px solid var(--line);padding:0 16px}
+.source-options summary{cursor:pointer;color:var(--fg-muted);font-size:12.5px;font-weight:600;list-style:none}
+.source-options summary{padding:10px 0}
+.source-options summary::before{content:"▸";display:inline-block;margin-right:7px;transition:transform .15s}
+.source-options[open] summary::before{transform:rotate(90deg)}
+.source-options summary::-webkit-details-marker{display:none}
+.source-filter-menu{position:absolute;top:calc(100% + 5px);left:10px;right:10px;z-index:6;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.28);max-height:min(54vh,390px);overflow:auto}
+.source-actions{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px}
+.source-options .chips{padding:0;border:0;gap:6px}
+.chips button{padding:4px 8px;border-radius:6px}
+.treelabel{padding:13px 16px 5px;font-size:10px;font-weight:750;letter-spacing:.11em;color:var(--fg-faint)}
+.treelabel span{display:block;font-size:11px;letter-spacing:0;font-weight:400;margin-top:3px;color:var(--fg-muted)}
+.tree{font-family:var(--ui);font-size:14px;padding:5px 8px 18px}
+.node{min-height:34px;padding-top:6px;padding-bottom:6px;border-radius:6px}
+.node.cluster{font-size:13px;padding-top:11px}
+.node.wl{font-weight:600}
+.node.wl{padding-left:26px}.node.pod{padding-left:42px}.node.ctr{padding-left:58px}
+.node.pod.sel{color:var(--fg)}.node.pod.sel .nm{color:var(--accent);font-weight:600}
+.node.ctr.sel{box-shadow:inset 3px 0 0 var(--accent)}
+#multisel[aria-pressed="true"]{background:var(--sel);color:var(--accent);border-color:var(--accent)}
+.node .kd{font-weight:500;letter-spacing:0;text-transform:none}
+.bar{padding:10px 18px;gap:8px 14px;align-items:end}
+.logtitle{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logtitle h1{margin-top:3px}
+.source-toggle{font-size:12px;padding:5px 9px;min-height:30px}
+.searchgroup{min-width:220px;flex:1}
+.searchgroup label,.fieldlabel{display:block;color:var(--fg-muted);font-size:11px;font-weight:650;margin-bottom:5px}
+.q{height:37px;padding:0 11px}
+.q input{font-family:var(--ui);font-size:13px;padding:7px 0}
+.q input::placeholder,.find input::placeholder{color:var(--fg-faint);opacity:1}
+.q .hint{font:11px var(--mono);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+.searchicon{font-size:22px;line-height:1;color:var(--fg-muted)}
+.rangegroup{flex:none}
+.rangegroup .seg{height:37px}
+.seg button{padding:6px 10px}
+.bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar-actions>.btn{min-height:37px;padding:8px 11px}
+.btn{font-weight:550}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--fg-muted);font-size:12px}
+.setting .seg button{font-size:12px;padding:5px 7px}
+.text-size{gap:8px;white-space:nowrap}
+.crumb{height:40px;min-height:40px;padding:5px 18px;border-bottom:1px solid var(--line);background:var(--panel);font-size:11.5px;align-items:center;overflow:hidden}
+.crumb .cl{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0;scrollbar-width:thin;min-height:28px}
+.crumb .cl>span{display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;flex:none}
+.crumb.fold .cl{overflow:hidden}
+.logview{background:var(--bg)}
+.row{padding:0 18px;gap:12px}
+.row:nth-child(even){background:color-mix(in srgb,var(--panel) 38%,transparent)}
+.row:hover{background:var(--panel-2)}
+.row .ts{color:var(--fg-faint);white-space:nowrap;word-break:normal}
+.row .src{width:22ch;white-space:nowrap;word-break:normal;overflow:hidden;text-overflow:ellipsis}
+.wrap .row .msg{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.logview.single-source .row .src{display:none}
+.empty{background:var(--bg);min-width:0;max-width:100%}
+.empty-card{width:min(100%,390px);min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:28px 32px;box-shadow:0 8px 28px rgba(0,0,0,.06)}
+.empty-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:11px;background:var(--sel);color:var(--accent);font-size:28px;font-weight:700;margin:0 auto 15px}
+.empty b{font-size:17px;margin:0}
+.empty p{margin:7px 0 0;color:var(--fg-muted);font-size:13px;line-height:1.55}
+.status{padding:7px 20px;font-family:var(--ui);font-size:11.5px}
+@media (max-width:1200px){.bar-actions{flex-basis:100%}.rangegroup{margin-left:auto}}
+@media (max-width:760px){.top{padding:0 12px;gap:8px}.top .brand{font-size:0}.top #user{display:none}.tabs{margin-left:0}.tab{padding:0 10px}.theme button{padding:3px 5px}.shell,.shell.sources-collapsed{grid-template-columns:minmax(0,1fr)}.side,.shell.sources-collapsed .side{display:flex;position:fixed;top:58px;width:min(350px,90vw)}.side-resize{display:none}.source-toggle{display:none}.bar{padding:10px 14px}.logtitle{flex-basis:100%}.searchgroup{flex-basis:100%}.rangegroup{margin-left:0;overflow-x:auto;max-width:100%}.bar-actions{gap:6px}.bar-actions>.btn{font-size:12px;padding:7px 8px}.row .src{width:14ch}.row{padding:0 9px;gap:8px}.status{padding:6px 10px}.empty{padding:16px}.empty-card{padding:24px 18px}}
 </style>
 </head>
 <body>
@@ -203,41 +290,43 @@ h2{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--fg-muted);text-tran
 
   <div class="shell">
     <aside class="side" id="side">
-      <div class="find"><input id="find" placeholder="Filter pods, workloads, labels…" aria-label="Filter pods"><button class="btn" id="refresh" title="Reload streams">↻</button></div>
+      <div class="sidehead"><h1>Log sources</h1></div>
+      <div class="find"><input id="find" placeholder="Find a workload or pod…" aria-label="Find a workload or pod"><button class="btn" id="refresh" title="Refresh log sources" aria-label="Refresh log sources">↻</button></div>
       <div class="tools">
-        <button class="btn sm" id="clearsel" title="Unselect all streams" disabled>✕ <span id="selcount">0</span></button>
-        <button class="btn sm" id="expand" title="Expand all">⊞</button>
-        <button class="btn sm" id="collapse" title="Collapse all">⊟</button>
-        <button class="btn sm" id="liveonly" aria-pressed="false" title="Hide pods that no longer exist (their logs stay queryable)">live</button>
-        <button class="btn sm pinonly" id="pinonly" aria-pressed="false" title="Show only pinned namespaces (pin one with ☆ next to its name)">★</button>
+        <button class="btn sm" id="clearsel" title="Clear selected sources" disabled>Clear selection <span id="selcount">0</span></button>
+        <button class="btn sm" id="liveonly" aria-pressed="true" title="Hide pods that no longer exist (their logs stay queryable)">Active only</button>
+        <button class="btn sm" id="multisel" aria-pressed="false" title="Allow selecting multiple pods at once">Multi-select</button>
         <select id="nsfilter" aria-label="Namespace"><option value="">all namespaces</option></select>
       </div>
-      <div class="chips" id="kinds" role="group" aria-label="Workload kind">
-        <button data-k="" aria-pressed="true">All</button><button data-k="Deployment" aria-pressed="false">Deploy</button><button data-k="StatefulSet" aria-pressed="false">STS</button><button data-k="DaemonSet" aria-pressed="false">DS</button><button data-k="Job" aria-pressed="false">Job</button><button data-k="CronJob" aria-pressed="false">Cron</button><button data-k="Pod" aria-pressed="false">Pod</button>
-      </div>
+      <details class="source-options"><summary>Source filters</summary><div class="source-filter-menu">
+        <div class="source-actions"><button class="btn sm" id="expand" title="Expand all">Expand all</button><button class="btn sm" id="collapse" title="Collapse all">Collapse all</button><button class="btn sm pinonly" id="pinonly" aria-pressed="false" title="Show only pinned namespaces (pin one with ☆ next to its name)">★ Pinned only</button></div>
+        <div class="chips" id="kinds" role="group" aria-label="Workload kind">
+          <button data-k="" aria-pressed="true">All</button><button data-k="Deployment" aria-pressed="false">Deployment</button><button data-k="StatefulSet" aria-pressed="false">StatefulSet</button><button data-k="DaemonSet" aria-pressed="false">DaemonSet</button><button data-k="Job" aria-pressed="false">Job</button><button data-k="CronJob" aria-pressed="false">CronJob</button><button data-k="Pod" aria-pressed="false">Pod</button>
+        </div></div>
+      </details>
+      <div class="treelabel">AVAILABLE SOURCES <span id="treehint-sub">Click a pod to view its logs</span></div>
       <div class="tree" id="tree"></div>
+      <div class="side-resize" id="side-resize" role="separator" aria-label="Resize log sources" aria-controls="side" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="480" tabindex="0" title="Drag to resize log sources"></div>
     </aside>
 
     <section class="main">
       <div id="logs-page" style="display:contents">
         <div class="bar">
-          <div class="q"><span class="hint">q</span><input id="q" placeholder='error !healthz "user 42" /timeout \d+ms/ level=error' aria-label="Filter lines"><span class="hint">/</span></div>
-          <div class="seg" id="range">
+          <div class="logtitle"><h1>Logs</h1><button class="btn source-toggle" id="sources-toggle" aria-controls="side" aria-expanded="true">Hide sources ←</button></div>
+          <div class="searchgroup"><label for="q">Search log lines</label><div class="q"><span class="searchicon" aria-hidden="true">⌕</span><input id="q" placeholder="Search messages, errors, or request IDs…" aria-label="Search log lines"><span class="hint" title="Press / to search">/</span></div></div>
+          <div class="rangegroup"><span class="fieldlabel">Time range</span><div class="seg" id="range">
             <button data-r="15m" aria-pressed="false">15m</button><button data-r="1h" aria-pressed="true">1h</button><button data-r="6h" aria-pressed="false">6h</button><button data-r="24h" aria-pressed="false">24h</button><button data-r="7d" aria-pressed="false">7d</button>
-          </div>
-          <button class="btn follow" id="follow" aria-pressed="true"><span class="dot"></span>Follow</button>
-          <button class="btn" id="wrap" aria-pressed="false">Wrap</button>
-          <button class="btn" id="json" aria-pressed="true">JSON</button>
-          <div class="seg" id="fontsz" role="group" aria-label="Log text size"><button id="fsdown" aria-label="Smaller log text">A−</button><button id="fsup" aria-label="Larger log text">A+</button></div>
-          <div class="seg" id="tsmode"><button data-t="local" aria-pressed="true">Local</button><button data-t="utc" aria-pressed="false">UTC</button><button data-t="rel" aria-pressed="false">Rel</button></div>
-          <a class="btn" id="export" href="#" download>Export</a>
-          <button class="btn" id="link">Permalink</button>
+          </div></div>
+          <div class="bar-actions">
+            <div class="setting text-size"><span>Text size</span><div class="seg" id="fontsz" role="group" aria-label="Log text size"><button id="fsdown" aria-label="Smaller log text">A−</button><button id="fsup" aria-label="Larger log text">A+</button></div></div>
+            <button class="btn" id="copylink" type="button" title="Copy shareable link">Copy link</button>
+            <a class="btn" id="export" href="#" download>Export</a></div>
         </div>
         <div class="crumb" id="crumb" hidden><button class="btn sm fold" id="crumbfold" aria-controls="crumbs" aria-expanded="true" title="Collapse the list of selected streams">▾ 0</button><div class="cl" id="crumbs"></div></div>
         <div class="logwrap">
-          <div class="logview" id="view"><div class="spacer" id="spacer"><div class="rows" id="rows"></div></div></div>
+          <div class="logview wrap" id="view"><div class="spacer" id="spacer"><div class="rows" id="rows"></div></div></div>
           <button class="earlier" id="earlier" hidden>↑ earlier lines</button>
-          <div class="empty" id="empty"><div><b>Pick a container on the left</b>Tail one pod, or tick several to interleave them by timestamp.</div></div>
+          <div class="empty" id="empty"><div class="empty-card"><span class="empty-icon" aria-hidden="true">≡</span><b>Choose a source to view logs</b><p>Open a workload on the left, then select a pod or container. Turn on Multi-select to view several pods together.</p></div></div>
           <button class="newpill" id="newpill" hidden>↓ 0 new lines</button>
           <button class="tobottom" id="tobottom" hidden title="Scroll to the newest line (End)" aria-label="Scroll to bottom">⤓</button>
           <div class="status">
@@ -267,20 +356,32 @@ const PC=['var(--p0)','var(--p1)','var(--p2)','var(--p3)','var(--p4)','var(--p5)
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const RANGE_MS={'15m':9e5,'1h':36e5,'6h':216e5,'24h':864e5,'7d':6048e5};
 let ROWH=22;          // log row height in px; follows the text size
-const FS=[11,12,13,14,15,16,18,20];let fontSz=13; // A−/A+ steps (px)
+const FS=[11,12,13,14,15,16,18,20];let fontSz=15; // A−/A+ steps (px)
 
 // ---------- state ----------
 const MAXBUF=10000;   // lines kept in memory while tailing; older ones are re-fetched from the hub on scroll-up
 const WIN=300;        // wrap mode: rows kept in the DOM; scroll up reveals more
 const PAGE=2000;      // lines per server page
-const S={sel:new Set(),range:'1h',follow:true,wrap:false,json:true,ts:'local',q:'',hl:[],lines:[],view:[],head:0,lastR:{},dropped:0,pending:0,gen:0,
+const S={sel:new Set(),multiSelect:false,tab:'logs',range:'1h',follow:true,wrap:true,q:'',hl:[],lines:[],view:[],head:0,lastR:{},dropped:0,pending:0,gen:0,
   streams:{},   // sid -> {cluster,ns,pod,uid,ctr,color,live,key,labels}
   tree:[],es:null,next:0,loading:false,collapsed:new Set(),autoCollapsed:new Set(),
-  find:'',kinds:new Set(),ns:'',liveOnly:false,crumbFold:null, // crumbFold: null = auto (fold when many), else user's choice
+  find:'',kinds:new Set(),ns:'',liveOnly:true,crumbFold:null,initialFold:false, // crumbFold: null = auto (fold when many), else user's choice
   pins:new Set(),pinnedOnly:false}; // pinned namespace names (any cluster), kept in this browser
 // Per-browser preferences. Storage can be missing or throw (private mode, blocked site data).
 const PREF={get(k,d){try{const v=localStorage.getItem('p10logs.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('p10logs.'+k,JSON.stringify(v))}catch(e){}}};
+function setSourcesCollapsed(on){
+  document.querySelector('.shell').classList.toggle('sources-collapsed',on);
+  const b=$('sources-toggle');b.textContent=on?'Show sources →':'Hide sources ←';b.setAttribute('aria-expanded',String(!on));
+  PREF.set('sourcesCollapsed',on);
+}
+function setSideWidth(px,save=true){
+  const max=innerWidth>760?Math.max(280,Math.min(480,innerWidth-480)):480;
+  const width=Math.min(max,Math.max(280,Number(px)||350));
+  document.querySelector('.shell').style.setProperty('--side-width',width+'px');
+  $('side-resize').setAttribute('aria-valuenow',String(width));
+  if(save)PREF.set('sideWidth',width);
+}
 const CRUMB_FOLD_AT=8; // selected streams above this collapse the chip list to one line
 const FOLD_MAX=2000; // remembered tree fold keys; oldest dropped first
 function saveFold(){const cap=s=>[...s].slice(-FOLD_MAX);PREF.set('collapsed',cap(S.collapsed));PREF.set('autoCollapsed',cap(S.autoCollapsed))}
@@ -298,6 +399,7 @@ async function loadStreams(){
       const key=`${c.name}/${n.name}/${p.name}/${ct.name}`;
       S.streams[ct.id]={cluster:c.name,ns:n.name,pod:p.name,uid:p.uid,ctr:ct.name,key:(c.hub?c.hub+':':'')+key,color:PC[hash(key)%PC.length],live:p.live&&!ct.ended,last:ct.last_ts,labels:p.labels||{}};
     }
+    if(S.initialFold){S.collapsed=new Set(allKeys().filter(k=>k.includes('/')));S.autoCollapsed=new Set();S.initialFold=false;saveFold();PREF.set('defaultFoldV2',true)}
     nsOptions();buildTree();
   }catch(e){$('st-err').textContent='streams: '+e.message}
 }
@@ -343,7 +445,7 @@ function setTheme(t){
 function setPinnedOnly(on){S.pinnedOnly=on;PREF.set('pinnedOnly',on);$('pinonly').setAttribute('aria-pressed',on);nsOptions();buildTree()}
 
 function buildTree(){
-  const t=$('tree');const now=Date.now()*1e6;const frag=document.createDocumentFragment();
+  const t=$('tree');const now=Date.now()*1e6;const frag=document.createDocumentFragment();let visiblePods=0;
   const tw=open=>`<span class="tw">${open?'▾':'▸'}</span>`;
   const toggle=key=>{S.collapsed.has(key)?S.collapsed.delete(key):S.collapsed.add(key);saveFold();buildTree()};let autoNew=false;
   for(const c of S.tree){
@@ -366,24 +468,26 @@ function buildTree(){
         if(pods.length>5&&!S.autoCollapsed.has(wk)){S.autoCollapsed.add(wk);S.collapsed.add(wk);autoNew=true} // many pods (cron runs…): start folded
         const wwrap=document.createElement('div');if(S.collapsed.has(wk))wwrap.className='collapsed';
         const wn=document.createElement('div');wn.className='node wl'+(selN?' part':'')+(live?'':' gone');
-        wn.innerHTML=`${tw(!S.collapsed.has(wk))}<span class="st"></span><span class="nm" title="${esc(g.wl.kind)} ${esc(g.wl.name)} · ${pods.length} pod${pods.length>1?'s':''}${live<pods.length?` (${pods.length-live} gone)`:''}${g.wl.sure?'':'\n(kind guessed from the pod name; enable agent.enrich for the real owner)'}">${esc(g.wl.name)}</span><span class="kd">${KD[g.wl.kind]||esc(g.wl.kind.toLowerCase())}</span>${rs?`<span class="rs" title="restarts">↻${rs}</span>`:''}<span class="cnt" title="${selN?selN+' of '+ids.length+' containers selected':'click: tail every container of this workload'}">${selN?selN+'/':''}${pods.length}</span>`;
+        const wnHint=S.multiSelect||pods.length===1?'click: tail every container of this workload':'click: expand pods (turn on Multi-select to tail all pods)';
+        wn.innerHTML=`${tw(!S.collapsed.has(wk))}<span class="st"></span><span class="nm" title="${esc(g.wl.kind)} ${esc(g.wl.name)} · ${pods.length} pod${pods.length>1?'s':''}${live<pods.length?` (${pods.length-live} gone)`:''}${g.wl.sure?'':'\n(kind guessed from the pod name; enable agent.enrich for the real owner)'}">${esc(g.wl.name)}</span><span class="kd">${KD[g.wl.kind]||esc(g.wl.kind.toLowerCase())}</span>${rs?`<span class="rs" title="restarts">↻${rs}</span>`:''}<span class="cnt" title="${selN?selN+' of '+ids.length+' containers selected':wnHint}">${selN?selN+'/':''}${pods.length}</span>`;
         wn.querySelector('.tw').onclick=e=>{e.stopPropagation();toggle(wk)};
-        wn.onclick=()=>{const all=ids.every(id=>S.sel.has(id));ids.forEach(id=>all?S.sel.delete(id):S.sel.add(id));reload();buildTree()};
+        wn.onclick=()=>{if(!S.multiSelect){if(pods.length>1){toggle(wk);return}const pid=pods[0].containers.map(x=>x.id),only=pid.length>0&&S.sel.size===pid.length&&pid.every(id=>S.sel.has(id));S.sel=only?new Set():new Set(pid);reload();buildTree();return}const all=ids.every(id=>S.sel.has(id));ids.forEach(id=>all?S.sel.delete(id):S.sel.add(id));reload();buildTree()};
         wwrap.appendChild(wn);const wkids=document.createElement('div');wkids.className='kids';wwrap.appendChild(wkids);
         for(const p of pods){
+          const pid=p.containers.map(x=>x.id),psel=pid.some(id=>S.sel.has(id));
           const idle=p.live&&(now-p.last_ts)>10*60*1e9;
-          const pn=document.createElement('div');pn.className='node pod'+(p.live?(idle?' idle':''):' gone');
+          const pn=document.createElement('div');pn.className='node pod'+(psel?' sel':'')+(p.live?(idle?' idle':''):' gone');
           const lbl=Object.entries(p.labels||{}).filter(([k])=>k!=='_owner').map(([k,v])=>k+'='+v).join('\n');
           const short=p.name.startsWith(g.wl.name+'-')?p.name.slice(g.wl.name.length+1):p.name;
           pn.innerHTML=`<span class="st" title="${p.live?(idle?'no lines for 10 min':'live'):'gone (logs kept until retention)'}"></span><span class="nm" title="${esc(p.name)} on ${esc(p.node||'?')}${lbl?'\n'+esc(lbl):''}">${esc(short)}</span>${p.restarts?`<span class="rs" title="restarts">↻${p.restarts}</span>`:''}${lbl?`<span class="cnt" title="${esc(lbl)}">⌂</span>`:''}`;
-          pn.onclick=()=>{const pid=p.containers.map(x=>x.id);const all=pid.every(id=>S.sel.has(id));pid.forEach(id=>all?S.sel.delete(id):S.sel.add(id));reload();buildTree()};
+          pn.onclick=()=>{if(!S.multiSelect){const only=pid.length>0&&S.sel.size===pid.length&&pid.every(id=>S.sel.has(id));S.sel=only?new Set():new Set(pid);reload();buildTree();return}const all=pid.every(id=>S.sel.has(id));pid.forEach(id=>all?S.sel.delete(id):S.sel.add(id));reload();buildTree()};
           wkids.appendChild(pn);
           for(const ct of p.containers){
             const st=S.streams[ct.id];
             const el=document.createElement('label');el.className='node ctr'+(S.sel.has(ct.id)?' sel':'');el.style.setProperty('--pc',st.color);
             el.innerHTML=`<input type="checkbox" ${S.sel.has(ct.id)?'checked':''} aria-label="tail ${esc(st.key)}"><span class="sw"></span><span class="nm">${esc(ct.name)}</span>`;
-            el.querySelector('input').addEventListener('change',e=>{e.target.checked?S.sel.add(ct.id):S.sel.delete(ct.id);reload();buildTree()});
-            el.querySelector('.nm').addEventListener('click',e=>{e.preventDefault();S.sel=new Set([ct.id]);reload();buildTree()});
+            el.querySelector('input').addEventListener('change',e=>{if(e.target.checked){if(!S.multiSelect){for(const id of [...S.sel])if((S.streams[id]||{}).uid!==p.uid)S.sel.delete(id)}S.sel.add(ct.id)}else S.sel.delete(ct.id);reload();buildTree()});
+            el.querySelector('.nm').addEventListener('click',e=>{e.preventDefault();if(S.multiSelect){S.sel.has(ct.id)?S.sel.delete(ct.id):S.sel.add(ct.id)}else{S.sel=S.sel.size===1&&S.sel.has(ct.id)?new Set():new Set([ct.id])}reload();buildTree()});
             wkids.appendChild(el);
           }
         }
@@ -391,6 +495,7 @@ function buildTree(){
       }
       kids.appendChild(nwrap);
     }
+    visiblePods+=cpods;if(!cpods)continue;
     const cwrap=document.createElement('div');if(S.collapsed.has(ckey))cwrap.className='collapsed';
     const cn=document.createElement('div');cn.className='node cluster';
     cn.innerHTML=`${tw(!S.collapsed.has(ckey))}<span class="nm">${esc(c.name)}${c.hub?` <span class="cnt" title="served by peer hub ${esc(c.hub)}">via ${esc(c.hub)}</span>`:''}</span><span class="cnt">${cpods} pods</span>`;
@@ -403,21 +508,18 @@ function buildTree(){
     h.textContent=S.pins.size?'None of the pinned namespaces has streams right now.':'No pinned namespaces yet. Turn off ★ above, then pin namespaces with ☆ next to their name.';
     frag.prepend(h);
   }
+  else if(!visiblePods){const h=document.createElement('div');h.className='treehint';h.textContent=S.find||S.ns||S.kinds.size||S.liveOnly||S.pinnedOnly?'No sources match these filters. Try clearing the search or source filters.':'No log sources yet. Refresh when agents start sending logs.';frag.appendChild(h)}
   t.replaceChildren(frag);
   $('selcount').textContent=S.sel.size;$('clearsel').disabled=!S.sel.size;
 }
 
 // ---------- rendering ----------
 function fmtTs(t){const d=new Date(t/1e6);
-  if(S.ts==='rel'){const s=Math.max(0,(Date.now()-t/1e6)/1000);return s<60?s.toFixed(1)+'s ago':s<3600?Math.floor(s/60)+'m ago':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m ago'}
-  if(S.ts==='utc')return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}.${pad(d.getUTCMilliseconds(),3)}`;
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(),3)}`}
 function level(m){const l=m.slice(0,200).toLowerCase();if(/panic|\berror\b|\berr\b|fatal|\[err\]|"level":"error"/.test(l))return' err';if(/\bwarn|\[wrn\]|"level":"warn"/.test(l))return' warn';if(/\bdebug\b|\[dbg\]|"level":"debug"/.test(l))return' dbg';return''}
-function isJson(l){if(l.j===undefined){l.j=null;if(l.m[0]==='{'&&l.m.indexOf('\n')<0){try{l.j=JSON.parse(l.m)}catch(e){}}}return !!l.j}
-function words(q){const out=[];const re=/"([^"]*)"|\/(?:\\\/|[^\/])+\/|(\S+)/g;let m;while((m=re.exec(q))){if(m[1])out.push(m[1].toLowerCase());else if(m[2]&&!m[2].startsWith('!')&&!m[2].startsWith('/')&&!/^[a-zA-Z_][\w.]*=/.test(m[2]))out.push(m[2].toLowerCase())}return out}
+function words(q){const out=[];const re=/"([^"]*)"|\/(?:\\\/|[^\/])+\/(?=\s|$)|(\S+)/g;let m;while((m=re.exec(q))){if(m[1])out.push(m[1].toLowerCase());else if(m[2]&&!m[2].startsWith('!')&&!/^[a-zA-Z_][\w.]*=/.test(m[2]))out.push(m[2].toLowerCase())}return out}
 function renderMsg(l,hl){
   let h=esc(l.m);
-  if(S.json&&isJson(l))h=h.replace(/&quot;/g,'"').replace(/"([^"]+)":/g,'<span class="jk">"$1"</span>:').replace(/:(\s*)("(?:[^"\\]|\\.)*")/g,':$1<span class="jv">$2</span>').replace(/:(\s*)(-?\d+(?:\.\d+)?)/g,':$1<span class="jn">$2</span>');
   for(const w of hl){const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(re,'<span class="hl">$1</span>')}
   if(!S.wrap&&h.indexOf('\n')>=0)h=h.replace(/\n/g,'<span class="nl" title="line break (use Wrap to expand)">⏎</span>');
   return h;
@@ -436,9 +538,9 @@ function bump(){S.gen++;lastStart=-1;lastEnd=-1}
 // Log text size: rows stay a whole number of px so the virtual scroll height is exact.
 // Keeps the line at the top of the view (or the bottom, when following) in place.
 function setFont(px){
-  if(!FS.includes(px))px=13;
+  if(!FS.includes(px))px=15;
   const v=$('view'),top=v.scrollTop/ROWH,bottom=atBottom();
-  fontSz=px;ROWH=Math.round(px*1.7);
+  fontSz=px;ROWH=Math.round(px*1.5);
   v.style.setProperty('--fs',px+'px');v.style.setProperty('--rowh',ROWH+'px');
   $('fsdown').disabled=px===FS[0];$('fsup').disabled=px===FS[FS.length-1];
   $('fsdown').title=`Smaller log text (now ${px}px) · key -`;$('fsup').title=`Larger log text (now ${px}px) · key +`;
@@ -452,6 +554,7 @@ function earlierPill(){const b=$('earlier');const mem=S.wrap?S.head:0;b.hidden=!
 // height) a window of the last WIN rows that grows upward on demand.
 function draw(force){
   const v=$('view'),rows=$('rows'),n=S.view.length,multi=S.sel.size>1,hl=S.hl;
+  v.classList.toggle('single-source',S.sel.size===1);
   if(S.wrap){
     $('spacer').style.height='auto';rows.style.position='relative';rows.style.transform='';
     const start=S.head;
@@ -494,9 +597,9 @@ function fmtAge(ms){const s=Math.max(0,ms/1000);return s<60?Math.floor(s)+'s':s<
 function showNoLines(){
   const e=$('empty');e.hidden=false;
   const newest=Math.max(0,...[...S.sel].map(id=>(S.streams[id]||{}).last||0));
-  if(!newest){e.innerHTML='<div><b>No lines yet</b>Nothing has been received for this selection.</div>';return}
-  const age=Date.now()-newest/1e6;const fit=Object.entries(RANGE_MS).find(([k,ms])=>ms>age*1.05);
-  e.innerHTML=`<div><b>No lines in the last ${esc(S.range)}</b>Newest line was ${fmtAge(age)} ago${S.q?' (before the filter)':''}.${fit?` <button class="btn" id="widen" style="margin-left:8px">Show ${fit[0]}</button>`:' That is older than 7 days: query the API with an explicit start.'}</div>`;
+  if(!newest){e.innerHTML='<div class="empty-card"><span class="empty-icon" aria-hidden="true">≡</span><b>No logs received yet</b><p>This source has not sent any log lines. Try another source or wait for new activity.</p></div>';return}
+  const age=Date.now()-newest/1e6;const fit=Object.entries(RANGE_MS).find(([k,ms])=>ms>RANGE_MS[S.range]&&ms>age*1.05);
+  e.innerHTML=`<div class="empty-card"><span class="empty-icon" aria-hidden="true">≡</span><b>No matching logs in the last ${esc(S.range)}</b><p>The newest line arrived ${fmtAge(age)} ago${S.q?' (before your search filter)':''}. ${S.q?'Try changing your search. ':''}${fit?'You can also try a longer time range.':'Try another source or time range.'}</p>${fit?`<button class="btn" id="widen">Show last ${fit[0]}</button>`:''}</div>`;
   if(fit)$('widen').onclick=()=>{S.range=fit[0];[...$('range').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===S.range));reload()};
 }
 function crumb(){
@@ -505,25 +608,46 @@ function crumb(){
   let live=0;for(const id of S.sel){const s=S.streams[id];if(s&&s.live)live++}
   b.textContent=(fold?'▸ ':'▾ ')+n;b.setAttribute('aria-expanded',!fold);
   b.title=`${n} selected stream${n>1?'s':''} · ${live} live · ${n-live} gone\n${fold?'click: show all':'click: collapse to one line'}`;
-  $('crumbs').innerHTML=[...S.sel].map(id=>{const s=S.streams[id];if(!s)return '';return `<span><i class="pc" style="background:${s.color}"></i>${esc(s.key)}${s.live?'':' <span style="color:var(--fg-faint)">(gone)</span>'}</span>`}).join('');
+  $('crumbs').innerHTML=[...S.sel].map(id=>{const s=S.streams[id];if(!s)return '';return `<span title="${esc(s.key)}"><i class="pc" style="background:${s.color}"></i>${esc(s.key)}${s.live?'':' <span style="color:var(--fg-faint)">(gone)</span>'}</span>`}).join('');
 }
 $('crumbfold').addEventListener('click',()=>{S.crumbFold=!(S.crumbFold??S.sel.size>CRUMB_FOLD_AT);PREF.set('crumbFold',S.crumbFold);crumb()});
 function atBottom(){const v=$('view');return v.scrollHeight-v.scrollTop-v.clientHeight<ROWH*2}
 function bottomBtn(){$('tobottom').hidden=!S.sel.size||!S.view.length||atBottom()}
 function scrollBottom(){const v=$('view');v.scrollTop=v.scrollHeight;S.pending=0;$('newpill').hidden=true;bottomBtn()}
 function params(extra){const p=new URLSearchParams();for(const id of S.sel)p.append('sid',id);if(S.q)p.set('q',S.q);for(const k in extra)p.set(k,extra[k]);return p}
-// keep the address bar equal to the permalink, so copying the URL is enough
-function syncURL(){
-  const p=params({range:S.range});if(!S.follow)p.set('follow','false');if(S.wrap)p.set('wrap','1');if(!S.json)p.set('json','0');if(S.ts!=='local')p.set('ts',S.ts);
-  const u=location.pathname+'?'+p.toString()+(location.hash||'#logs');
-  if(history.replaceState&&location.pathname+location.search+location.hash!==u)history.replaceState(null,'',u);
+function buildShareURL(){
+  if(S.tab==='agents')return '/agents';
+  const selStreams=[...S.sel].map(id=>S.streams[id]).filter(Boolean);
+  const qs=new URLSearchParams();
+  let path='/';
+  if(selStreams.length>0){
+    const first=selStreams[0];
+    const samePod=selStreams.every(s=>s.uid===first.uid&&s.cluster===first.cluster&&s.ns===first.ns&&s.pod===first.pod);
+    if(samePod){
+      const podStreams=Object.values(S.streams).filter(s=>s.uid===first.uid&&s.cluster===first.cluster&&s.ns===first.ns&&s.pod===first.pod);
+      const base='/logs/'+[first.cluster,first.ns,first.pod].map(encodeURIComponent).join('/');
+      if(selStreams.length===podStreams.length)path=base;
+      else if(selStreams.length===1)path=base+'/'+encodeURIComponent(first.ctr);
+      else{path=base;for(const s of selStreams)qs.append('c',s.ctr)}
+    }else{
+      path='/logs';
+      for(const s of selStreams)qs.append('s',[s.cluster,s.ns,s.pod,s.ctr].join('/'));
+    }
+  }
+  if(S.q)qs.set('q',S.q);
+  if(S.range&&S.range!=='1h')qs.set('range',S.range);
+  const qstr=qs.toString();
+  return qstr?path+'?'+qstr:path;
 }
+function syncURL(){if(history.replaceState)history.replaceState(null,'',buildShareURL())}
 
 // ---------- load + live ----------
 let reloadSeq=0;
 async function reload(){
-  const seq=++reloadSeq;stopTail();S.lines=[];S.dropped=0;S.pending=0;S.hl=words(S.q);$('newpill').hidden=true;$('st-err').textContent='';syncURL();
-  $('empty').hidden=S.sel.size>0;if(!S.sel.size)$('empty').innerHTML='<div><b>Pick a container on the left</b>Tail one pod, or tick several to interleave them by timestamp.</div>';crumb();
+  const seq=++reloadSeq;stopTail();S.lines=[];S.dropped=0;S.pending=0;S.hl=words(S.q);$('newpill').hidden=true;$('st-err').textContent='';
+  syncURL();
+  if(S.sel.size&&matchMedia('(max-width:760px)').matches)$('side').classList.remove('open');
+  $('empty').hidden=S.sel.size>0;if(!S.sel.size)$('empty').innerHTML='<div class="empty-card"><span class="empty-icon" aria-hidden="true">≡</span><b>Choose a source to view logs</b><p>Open a workload on the left, then select a pod or container. Turn on Multi-select to view several pods together.</p></div>';crumb();
   $('export').href='/api/v1/export?'+params({start:'-'+S.range,end:'now',format:'txt'});
   if(!S.sel.size){S.next=0;rebuildView();return}
   S.loading=true;
@@ -616,6 +740,7 @@ $('clearsel').addEventListener('click',()=>{S.sel.clear();reload();buildTree()})
 $('expand').addEventListener('click',()=>{S.collapsed.clear();saveFold();buildTree()});
 $('collapse').addEventListener('click',()=>{allKeys().forEach(k=>S.collapsed.add(k));saveFold();buildTree()});
 $('liveonly').addEventListener('click',e=>{S.liveOnly=!S.liveOnly;e.currentTarget.setAttribute('aria-pressed',S.liveOnly);buildTree()});
+$('multisel').addEventListener('click',e=>{S.multiSelect=!S.multiSelect;e.currentTarget.setAttribute('aria-pressed',S.multiSelect);$('treehint-sub').textContent=S.multiSelect?'Click a workload or multiple pods to combine their logs':'Click a pod to view its logs';if(!S.multiSelect&&S.sel.size>1){const ids=[...S.sel],lastId=ids[ids.length-1],lastUid=(S.streams[lastId]||{}).uid;const next=lastUid?new Set(ids.filter(id=>(S.streams[id]||{}).uid===lastUid)):new Set([lastId]);if(next.size!==S.sel.size){S.sel=next;reload()}}buildTree()});
 $('nsfilter').addEventListener('change',e=>{S.ns=e.target.value;buildTree()});
 $('pinonly').addEventListener('click',()=>setPinnedOnly(!S.pinnedOnly));
 $('theme').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.th)});
@@ -623,43 +748,89 @@ $('kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(!k)S.kinds.clear();else S.kinds.has(k)?S.kinds.delete(k):S.kinds.add(k);
   [...$('kinds').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k?S.kinds.has(x.dataset.k):!S.kinds.size));buildTree()});
 $('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.range=b.dataset.r;[...$('range').children].forEach(x=>x.setAttribute('aria-pressed',x===b));reload()});
-$('tsmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ts=b.dataset.t;[...$('tsmode').children].forEach(x=>x.setAttribute('aria-pressed',x===b));bump();draw(true);syncURL()});
-$('follow').addEventListener('click',e=>{S.follow=!S.follow;e.currentTarget.setAttribute('aria-pressed',S.follow);if(S.follow){scrollBottom();startTail()}else stopTail();status();syncURL()});
-$('wrap').addEventListener('click',e=>{S.wrap=!S.wrap;e.currentTarget.setAttribute('aria-pressed',S.wrap);$('view').classList.toggle('wrap',S.wrap);S.head=S.wrap?Math.max(0,S.view.length-WIN):0;bump();draw(true);if(S.follow)scrollBottom();syncURL()});
-$('json').addEventListener('click',e=>{S.json=!S.json;e.currentTarget.setAttribute('aria-pressed',S.json);bump();draw(true);syncURL()});
 $('newpill').addEventListener('click',()=>scrollBottom());
 $('fsdown').addEventListener('click',()=>fontStep(-1));$('fsup').addEventListener('click',()=>fontStep(1));
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
-$('link').addEventListener('click',()=>{syncURL();const u=location.href;
-  const done=()=>toast('Permalink copied');const fail=()=>toast(u);
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,fail);else fail()});
+$('sources-toggle').addEventListener('click',()=>setSourcesCollapsed(!document.querySelector('.shell').classList.contains('sources-collapsed')));
+const resizeHandle=$('side-resize');let resizeStart=null;
+resizeHandle.addEventListener('pointerdown',e=>{if(e.button!==0)return;resizeStart={x:e.clientX,width:parseFloat(getComputedStyle(document.querySelector('.shell')).gridTemplateColumns)};resizeHandle.setPointerCapture(e.pointerId);resizeHandle.classList.add('dragging');e.preventDefault()});
+resizeHandle.addEventListener('pointermove',e=>{if(resizeStart)setSideWidth(resizeStart.width+e.clientX-resizeStart.x,false)});
+const finishResize=()=>{if(!resizeStart)return;resizeStart=null;resizeHandle.classList.remove('dragging');PREF.set('sideWidth',parseFloat(getComputedStyle(document.querySelector('.shell')).gridTemplateColumns))};
+resizeHandle.addEventListener('pointerup',finishResize);resizeHandle.addEventListener('pointercancel',finishResize);
+resizeHandle.addEventListener('keydown',e=>{const width=parseFloat(getComputedStyle(document.querySelector('.shell')).gridTemplateColumns);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setSideWidth(width+(e.key==='ArrowRight'?20:-20))}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setSideWidth(e.key==='Home'?280:480)}});
 $('menu').addEventListener('click',()=>$('side').classList.toggle('open'));
-document.addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='SELECT')return;if(e.key==='/'){e.preventDefault();$('q').focus()}if(e.key==='End'){e.preventDefault();scrollBottom()}if(e.key==='Escape')$('side').classList.remove('open');
+document.addEventListener('click',e=>{const filters=document.querySelector('.source-options');if(filters.open&&!filters.contains(e.target))filters.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('.source-options').open=false;$('side').classList.remove('open')}if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='SELECT')return;if(e.key==='/'){e.preventDefault();$('q').focus()}if(e.key==='End'){e.preventDefault();scrollBottom()}
   if(!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='+'||e.key==='=')fontStep(1);if(e.key==='-')fontStep(-1)}});
-function showTab(t){const logs=t==='logs';$('tab-logs').setAttribute('aria-selected',logs);$('tab-agents').setAttribute('aria-selected',!logs);$('logs-page').style.display=logs?'contents':'none';$('agents-page').classList.toggle('on',!logs);$('side').style.display=logs?'':'none';document.querySelector('.shell').classList.toggle('full',!logs);if(history.replaceState)history.replaceState(null,'',location.pathname+location.search+(logs?'#logs':'#agents'));if(logs){lastStart=-1;draw(true)}else loadStatus()}
+let copyTimer=0;
+$('copylink').addEventListener('click',async()=>{
+  const url=location.origin+buildShareURL();
+  let ok=false;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{await navigator.clipboard.writeText(url);ok=true}catch(_){}
+  }
+  if(!ok){
+    const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand('copy')}catch(_){}
+    ta.remove();
+  }
+  const b=$('copylink');b.textContent=ok?'Copied ✓':'Copy failed';
+  clearTimeout(copyTimer);copyTimer=setTimeout(()=>{b.textContent='Copy link'},1500);
+});
+function showTab(t){const logs=t==='logs';S.tab=logs?'logs':'agents';$('tab-logs').setAttribute('aria-selected',logs);$('tab-agents').setAttribute('aria-selected',!logs);$('logs-page').style.display=logs?'contents':'none';$('agents-page').classList.toggle('on',!logs);$('side').style.display=logs?'':'none';document.querySelector('.shell').classList.toggle('full',!logs);syncURL();if(logs){lastStart=-1;draw(true)}else loadStatus()}
 $('tab-logs').addEventListener('click',()=>showTab('logs'));$('tab-agents').addEventListener('click',()=>showTab('agents'));
 
 // ---------- boot ----------
 (async function(){
   const u=new URLSearchParams(location.search);
   S.pins=new Set((PREF.get('pins',[])||[]).filter(x=>typeof x==='string'));
-  setFont(PREF.get('fontSize',13));setTheme(PREF.get('theme','system'));
+  setSourcesCollapsed(PREF.get('sourcesCollapsed',false)===true);
+  setSideWidth(PREF.get('sideWidth',350),false);
+  setFont(PREF.get('fontDefaultV2',false)===true?PREF.get('fontSize',15):15);PREF.set('fontDefaultV2',true);setTheme(PREF.get('theme','system'));
   const strs=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];
   S.collapsed=new Set(strs(PREF.get('collapsed',[])));S.autoCollapsed=new Set(strs(PREF.get('autoCollapsed',[])));
+  S.initialFold=PREF.get('defaultFoldV2',false)!==true;
   const cf=PREF.get('crumbFold',null);S.crumbFold=typeof cf==='boolean'?cf:null;
   S.pinnedOnly=PREF.get('pinnedOnly',false)===true;$('pinonly').setAttribute('aria-pressed',S.pinnedOnly);
   for(const id of u.getAll('sid'))S.sel.add(String(id));
   if(u.get('q')){S.q=u.get('q');$('q').value=S.q}
   if(u.get('range')&&RANGE_MS[u.get('range')]){S.range=u.get('range');[...$('range').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===S.range))}
-  if(u.get('follow')==='false'){S.follow=false;$('follow').setAttribute('aria-pressed','false')}
-  if(u.get('wrap')==='1'){S.wrap=true;$('wrap').setAttribute('aria-pressed','true');$('view').classList.add('wrap')}
-  if(u.get('json')==='0'){S.json=false;$('json').setAttribute('aria-pressed','false')}
-  if(u.get('ts')&&['local','utc','rel'].includes(u.get('ts'))){S.ts=u.get('ts');[...$('tsmode').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===S.ts))}
   try{const me=await api('/auth/me');$('user').textContent=me.user||'';
     if(me.mode==='oidc')$('user').innerHTML=`${esc(me.user)} · <a href="/auth/logout">logout</a>`;
     else if(me.mode==='basic')$('user').innerHTML=`${esc(me.user)}${me.local?' · <a href="/auth/password">password</a>':''} · <a href="/auth/logout">logout</a>`}catch(e){}
   await loadStreams();
-  if(location.hash==='#agents')showTab('agents');
+  if(location.pathname==='/agents'||location.pathname==='/agents/'||location.hash==='#agents'){showTab('agents')}
+  else if(location.pathname.startsWith('/logs/')){
+    const segs=location.pathname.slice(6).replace(/\/+$/,'').split('/').filter(Boolean).map(s=>{try{return decodeURIComponent(s)}catch(_){return s}});
+    const [cluster,ns,pod,ctr]=segs;
+    if(cluster)S.collapsed.delete(cluster);
+    if(cluster&&ns)S.collapsed.delete(cluster+'/'+ns);
+    if(cluster&&ns&&pod){
+      const c=S.tree.find(x=>x.name===cluster);
+      const n=c&&c.namespaces.find(x=>x.name===ns);
+      const matches=n?n.pods.filter(p=>p.name===pod):[];
+      const target=matches.find(p=>p.live)||matches[0];
+      if(target){
+        if(!target.live){S.liveOnly=false;$('liveonly').setAttribute('aria-pressed','false')}
+        const wl=ownerOf(target);S.collapsed.delete(cluster+'/'+ns+'/'+wl.kind+'/'+wl.name);
+        const wantedCtrs=new Set(u.getAll('c'));
+        const picked=target.containers.filter(ct=>ctr?ct.name===ctr:wantedCtrs.size?wantedCtrs.has(ct.name):true);
+        for(const ct of picked)S.sel.add(ct.id);
+      }
+    }else if(cluster&&ns){S.ns=ns;$('nsfilter').value=ns}
+    buildTree();
+  }else if((location.pathname==='/logs'||location.pathname==='/logs/')&&u.getAll('s').length){
+    const specs=new Set(u.getAll('s'));
+    const uids=new Set();
+    for(const [id,s] of Object.entries(S.streams)){
+      if(specs.has([s.cluster,s.ns,s.pod,s.ctr].join('/'))){
+        S.sel.add(id);uids.add(s.uid);
+        if(!s.live){S.liveOnly=false;$('liveonly').setAttribute('aria-pressed','false')}
+      }
+    }
+    if(uids.size>1){S.multiSelect=true;$('multisel').setAttribute('aria-pressed','true');$('treehint-sub').textContent='Click a workload or multiple pods to combine their logs'}
+    buildTree();
+  }
   loadStatus();setInterval(loadStatus,5000);setInterval(loadStreams,30000);
   if(S.sel.size)reload();
 })();

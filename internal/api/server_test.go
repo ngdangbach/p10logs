@@ -38,3 +38,38 @@ func TestParseTime(t *testing.T) {
 		}
 	}
 }
+
+func TestUIRoutes(t *testing.T) {
+	valid := []string{
+		"/",
+		"/index.html",
+		"/logs",
+		"/logs/",
+		"/logs/ih2",
+		"/logs/ih2/owlla-vsp",
+		"/logs/ih2/owlla-vsp/pod-1",
+		"/logs/ih2/owlla-vsp/pod-1/app",
+		"/logs/ih2/owlla-vsp/pod-1/app/",
+		"/agents",
+		"/agents/",
+	}
+	for _, p := range valid {
+		if !isUIRoute(p) {
+			t.Errorf("isUIRoute(%q) = false, want true", p)
+		}
+	}
+	invalid := []string{
+		"/logs/a/b/c/d/e",
+		"/../go.mod",
+		"/logs/ih2/../secret",
+		"/logs/ih2/./pod",
+		"/logs\\ih2",
+		"/unknown",
+		"/api/v1/unknown",
+	}
+	for _, p := range invalid {
+		if isUIRoute(p) {
+			t.Errorf("isUIRoute(%q) = true, want false", p)
+		}
+	}
+}

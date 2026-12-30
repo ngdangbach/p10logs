@@ -38,10 +38,12 @@ type Filter struct {
 	terms []term
 }
 
-var tokRe = regexp.MustCompile(`"([^"]*)"|/((?:\\/|[^/])+)/|(\S+)`)
+// A regex must end at a token boundary; otherwise a path like /v1/charges
+// would be split into the regex /v1/ and the word "charges".
+var tokRe = regexp.MustCompile(`"([^"]*)"|/((?:\\/|[^/])+)/(?:\s|$)|(\S+)`)
 
-// Compile parses q. Invalid regexes are ignored (treated as no-op) so a half-typed
-// pattern never breaks live tail.
+// Compile parses q. Invalid complete regexes are ignored (treated as no-op);
+// a slash-prefixed term without a closing slash is searched literally.
 func Compile(q string) *Filter {
 	f := &Filter{}
 	for _, m := range tokRe.FindAllStringSubmatch(q, -1) {
@@ -61,7 +63,7 @@ func Compile(q string) *Filter {
 				neg = true
 				w = w[1:]
 			}
-			if w == "" || strings.HasPrefix(w, "/") { // empty, or a regex still being typed
+			if w == "" {
 				continue
 			}
 			if i := strings.IndexByte(w, '='); i > 0 && isKey(w[:i]) {

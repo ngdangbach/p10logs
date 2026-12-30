@@ -7,15 +7,43 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
+
+func isUIRoute(p string) bool {
+	if strings.Contains(p, "..") || strings.Contains(p, "\\") {
+		return false
+	}
+	switch p {
+	case "/", "/index.html", "/logs", "/logs/", "/agents", "/agents/":
+		return true
+	}
+	if strings.HasPrefix(p, "/logs/") {
+		rest := strings.TrimSuffix(strings.TrimPrefix(p, "/logs/"), "/")
+		if rest == "" {
+			return true
+		}
+		segs := strings.Split(rest, "/")
+		if len(segs) < 1 || len(segs) > 4 {
+			return false
+		}
+		for _, s := range segs {
+			if s == "" || s == "." || s == ".." {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
 
 // DevHandler reads the console on every request. Its revision changes when the
 // HTML changes or the hub restarts. Only the hub's explicit --dev-ui flag uses it.
 func DevHandler(dir string) http.Handler {
 	boot := time.Now().UnixNano()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" && r.URL.Path != "/index.html" && r.URL.Path != "/__dev/revision" {
+		if r.URL.Path != "/__dev/revision" && !isUIRoute(r.URL.Path) {
 			http.NotFound(w, r)
 			return
 		}

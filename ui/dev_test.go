@@ -41,6 +41,15 @@ func TestDevHandlerReload(t *testing.T) {
 	if other.Body.String() == get("/__dev/revision").Body.String() {
 		t.Fatal("new server must have a new revision")
 	}
+	if r := get("/logs/ih2/owlla-vsp/pod-1"); r.Code != http.StatusOK {
+		t.Fatalf("SPA log path must return 200, got %d", r.Code)
+	}
+	if r := get("/agents"); r.Code != http.StatusOK {
+		t.Fatalf("SPA agents path must return 200, got %d", r.Code)
+	}
+	if r := get("/unknown"); r.Code != http.StatusNotFound {
+		t.Fatalf("unknown path must return 404, got %d", r.Code)
+	}
 	if r := get("/../go.mod"); r.Code != http.StatusNotFound {
 		t.Fatal("dev handler must not serve arbitrary files")
 	}
